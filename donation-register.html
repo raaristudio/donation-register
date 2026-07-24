@@ -130,6 +130,29 @@
     outline-offset:-1px;
     border-color:var(--teal);
   }
+  .pass-wrapper{
+    position:relative;
+    display:flex;
+    align-items:center;
+  }
+  .pass-wrapper input{
+    padding-right:38px;
+  }
+  .pass-toggle{
+    position:absolute;
+    right:8px;
+    background:none;
+    border:none;
+    color:var(--ink-soft);
+    cursor:pointer;
+    padding:4px;
+    font-size:14px;
+    user-select:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .pass-toggle:hover{color:var(--teal-dark);}
   .btn{
     display:inline-flex;
     align-items:center;
@@ -395,7 +418,10 @@
           <option value="admin2">Admin 2</option>
         </select>
         <label for="adminPass">Password</label>
-        <input type="password" id="adminPass" placeholder="Enter password">
+        <div class="pass-wrapper">
+          <input type="password" id="adminPass" placeholder="Enter password" onkeydown="if(event.key==='Enter') doAdminLogin()">
+          <button type="button" class="pass-toggle" onclick="togglePassword('adminPass', this)" title="Show Password">👁️</button>
+        </div>
         <button class="btn btn-primary btn-block" onclick="doAdminLogin()">Sign in as admin</button>
         <div class="hint">Default password for both admin accounts is <b>admin123</b>. Change it after signing in, from Settings.</div>
       </div>
@@ -403,9 +429,12 @@
       <!-- USER LOGIN / REGISTER -->
       <div id="userLoginForm" style="display:none;">
         <label for="userName">Username</label>
-        <input type="text" id="userName" placeholder="e.g. j.pillai">
+        <input type="text" id="userName" placeholder="e.g. j.pillai" onkeydown="if(event.key==='Enter') doUserLogin()">
         <label for="userPass">Password</label>
-        <input type="password" id="userPass" placeholder="Enter password">
+        <div class="pass-wrapper">
+          <input type="password" id="userPass" placeholder="Enter password" onkeydown="if(event.key==='Enter') doUserLogin()">
+          <button type="button" class="pass-toggle" onclick="togglePassword('userPass', this)" title="Show Password">👁️</button>
+        </div>
         <button class="btn btn-primary btn-block" onclick="doUserLogin()">Sign in</button>
         <div class="switch-line">New here? <a onclick="showRegister()">Create a user account</a></div>
       </div>
@@ -413,9 +442,12 @@
       <!-- USER REGISTER -->
       <div id="userRegisterForm" style="display:none;">
         <label for="regName">Choose a username</label>
-        <input type="text" id="regName" placeholder="e.g. j.pillai">
+        <input type="text" id="regName" placeholder="e.g. j.pillai" onkeydown="if(event.key==='Enter') doRegister()">
         <label for="regPass">Choose a password</label>
-        <input type="password" id="regPass" placeholder="At least 4 characters">
+        <div class="pass-wrapper">
+          <input type="password" id="regPass" placeholder="At least 4 characters" onkeydown="if(event.key==='Enter') doRegister()">
+          <button type="button" class="pass-toggle" onclick="togglePassword('regPass', this)" title="Show Password">👁️</button>
+        </div>
         <button class="btn btn-primary btn-block" onclick="doRegister()">Create account</button>
         <div class="switch-line">Already registered? <a onclick="showUserLogin()">Sign in instead</a></div>
         <div class="hint" style="margin-top:14px;background:#f8fafc;padding:9px 12px;border-radius:6px;border:1px solid #cbd5e1;color:#475569;font-size:11.5px;line-height:1.4;text-align:left;">
@@ -566,9 +598,15 @@
       <div class="section-head"><h2>Settings</h2></div>
       <div class="card" style="max-width:380px;">
         <label>Current password</label>
-        <input type="password" id="curPass">
+        <div class="pass-wrapper">
+          <input type="password" id="curPass" onkeydown="if(event.key==='Enter') changeAdminPassword()">
+          <button type="button" class="pass-toggle" onclick="togglePassword('curPass', this)" title="Show Password">👁️</button>
+        </div>
         <label>New password</label>
-        <input type="password" id="newPass">
+        <div class="pass-wrapper">
+          <input type="password" id="newPass" onkeydown="if(event.key==='Enter') changeAdminPassword()">
+          <button type="button" class="pass-toggle" onclick="togglePassword('newPass', this)" title="Show Password">👁️</button>
+        </div>
         <button class="btn btn-primary" style="margin-top:18px;" onclick="changeAdminPassword()">Update password</button>
       </div>
     </div>
@@ -667,6 +705,20 @@ function showError(msg){
 }
 function hideError(){
   document.getElementById('loginError').style.display='none';
+}
+
+function togglePassword(inputId, btn){
+  const inp = document.getElementById(inputId);
+  if(!inp) return;
+  if(inp.type === 'password'){
+    inp.type = 'text';
+    btn.textContent = '👁️‍🗨️';
+    btn.title = 'Hide Password';
+  } else {
+    inp.type = 'password';
+    btn.textContent = '👁️';
+    btn.title = 'Show Password';
+  }
 }
 
 async function doAdminLogin(){
