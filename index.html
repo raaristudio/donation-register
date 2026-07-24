@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donation Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF7F0;
+    --paper-alt:#F1EBDD;
+    --ink:#22281F;
+    --ink-soft:#5B6155;
+    --teal:#2F5D50;
+    --teal-dark:#1E3F36;
+    --brass:#AD8A4E;
+    --line:#D9D0BC;
+    --danger:#A23B2E;
+    --danger-bg:#F6E4DF;
+    --radius:3px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  h1,h2,h3,.serif{font-family:'Source Serif 4',serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  ::selection{background:var(--brass);color:#fff;}
+
+  /* ---------- LOGIN ---------- */
+  #loginScreen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      linear-gradient(var(--paper),var(--paper)),
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(34,40,31,0.035) 28px);
+    padding:24px;
+  }
+  .login-card{
+    width:100%;
+    max-width:400px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:0 1px 2px rgba(0,0,0,0.04), 0 12px 32px -12px rgba(34,40,31,0.18);
+    overflow:hidden;
+  }
+  .login-header{
+    background:var(--teal-dark);
+    color:var(--paper);
+    padding:28px 28px 22px;
+    position:relative;
+  }
+  .login-header::after{
+    content:"";
+    position:absolute;
+    left:0;right:0;bottom:0;
+    height:4px;
+    background:linear-gradient(90deg,var(--brass),var(--teal) 60%);
+  }
+  .login-header .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    font-size:11px;
+    color:var(--brass);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .login-header h1{
+    margin:0;
+    font-size:23px;
+    font-weight:600;
+  }
+  .login-body{padding:24px 28px 28px;}
+  .role-toggle{
+    display:flex;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    margin-bottom:18px;
+  }
+  .role-toggle button{
+    flex:1;
+    padding:9px 0;
+    border:none;
+    background:var(--paper-alt);
+    color:var(--ink-soft);
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:12.5px;
+    letter-spacing:0.03em;
+    cursor:pointer;
+    transition:background .15s,color .15s;
+  }
+  .role-toggle button.active{
+    background:var(--teal);
+    color:#fff;
+  }
+  label{
+    display:block;
+    font-size:12px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin:14px 0 5px;
+    letter-spacing:0.01em;
+  }
+  label:first-of-type{margin-top:0;}
+  select,input{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    background:#fff;
+    color:var(--ink);
+  }
+  select:focus,input:focus{
+    outline:2px solid var(--teal);
+    outline-offset:-1px;
+    border-color:var(--teal);
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:10px 16px;
+    border-radius:var(--radius);
+    border:1px solid transparent;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    cursor:pointer;
+    transition:filter .15s, background .15s;
+  }
+  .btn:active{filter:brightness(0.92);}
+  .btn-primary{background:var(--teal);color:#fff;}
+  .btn-primary:hover{background:var(--teal-dark);}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border-color:var(--line);}
+  .btn-ghost:hover{background:var(--paper-alt);}
+  .btn-danger{background:var(--danger);color:#fff;}
+  .btn-block{width:100%;margin-top:18px;}
+  .switch-line{
+    text-align:center;
+    margin-top:16px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+  .switch-line a{color:var(--teal-dark);cursor:pointer;font-weight:600;text-decoration:none;}
+  .switch-line a:hover{text-decoration:underline;}
+  .error-msg{
+    background:var(--danger-bg);
+    color:var(--danger);
+    padding:8px 10px;
+    border-radius:var(--radius);
+    font-size:12.5px;
+    margin-top:14px;
+    font-weight:500;
+  }
+  .hint{font-size:11.5px;color:var(--ink-soft);margin-top:4px;}
+
+  /* ---------- APP SHELL ---------- */
+  #app{display:none;min-height:100vh;flex-direction:column;}
+  header.topbar{
+    background:var(--teal-dark);
+    color:var(--paper);
+    padding:0 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:4px solid;
+    border-image:linear-gradient(90deg,var(--brass),var(--teal) 60%) 1;
+  }
+  .brand{display:flex;align-items:center;gap:12px;padding:14px 0;}
+  .brand .mark{
+    width:34px;height:34px;
+    border:1.5px solid var(--brass);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Source Serif 4',serif;
+    font-weight:700;
+    color:var(--brass);
+    font-size:15px;
+  }
+  .brand-text .eyebrow{
+    text-transform:uppercase;font-size:10px;letter-spacing:0.14em;color:var(--brass);font-weight:600;
+  }
+  .brand-text h1{margin:0;font-size:17px;font-weight:600;}
+  .who{display:flex;align-items:center;gap:14px;font-size:12.5px;}
+  .who .badge{
+    background:rgba(255,255,255,0.1);
+    padding:4px 10px;
+    border-radius:20px;
+    font-weight:600;
+    letter-spacing:0.02em;
+  }
+  .who button{
+    background:none;border:1px solid rgba(255,255,255,0.35);color:var(--paper);
+    padding:6px 12px;border-radius:var(--radius);font-size:12px;font-weight:600;cursor:pointer;
+  }
+  .who button:hover{background:rgba(255,255,255,0.1);}
+
+  nav.tabs{
+    display:flex;
+    gap:2px;
+    background:var(--paper-alt);
+    padding:0 28px;
+    border-bottom:1px solid var(--line);
+    overflow-x:auto;
+  }
+  nav.tabs button{
+    background:none;
+    border:none;
+    padding:13px 16px;
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+    white-space:nowrap;
+  }
+  nav.tabs button.active{color:var(--teal-dark);border-bottom-color:var(--teal);}
+  nav.tabs button:hover{color:var(--teal-dark);}
+
+  main{flex:1;padding:26px 28px 60px;max-width:1180px;width:100%;margin:0 auto;}
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .section-head h2{margin:0;font-size:19px;font-weight:600;}
+  .section-head .count{color:var(--ink-soft);font-size:12.5px;margin-left:8px;}
+  .actions-row{display:flex;gap:8px;flex-wrap:wrap;}
+
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+  }
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{
+    text-align:left;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--ink-soft);
+    padding:8px 10px;
+    border-bottom:2px solid var(--ink);
+    white-space:nowrap;
+  }
+  tbody td{
+    padding:10px 10px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  tbody tr:hover{background:var(--paper-alt);}
+  tr.dup-row td{background:var(--danger-bg);}
+  tr.dup-row:hover td{background:#f0d9d1;}
+  .dup-flag{
+    display:inline-block;
+    background:var(--danger);
+    color:#fff;
+    font-size:10px;
+    font-weight:700;
+    padding:2px 6px;
+    border-radius:10px;
+    margin-left:6px;
+    letter-spacing:0.02em;
+  }
+  .row-actions{display:flex;gap:6px;flex-wrap:wrap;}
+  .row-actions button{
+    background:none;border:1px solid var(--line);padding:4px 9px;font-size:11.5px;
+    border-radius:var(--radius);cursor:pointer;color:var(--ink-soft);font-family:'Inter',sans-serif;font-weight:600;
+  }
+  .row-actions button:hover{border-color:var(--teal);color:var(--teal-dark);}
+  .row-actions button.danger:hover{border-color:var(--danger);color:var(--danger);}
+
+  .empty-state{
+    text-align:center;padding:50px 20px;color:var(--ink-soft);
+  }
+  .empty-state .glyph{font-size:34px;margin-bottom:10px;color:var(--brass);}
+  .empty-state h3{margin:0 0 6px;color:var(--ink);}
+
+  /* form */
+  .form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px 18px;
+  }
+  .form-grid .full{grid-column:1/-1;}
+  @media(max-width:640px){.form-grid{grid-template-columns:1fr;}}
+  .form-note{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+
+  .toast{
+    position:fixed;
+    bottom:24px;left:50%;
+    transform:translateX(-50%) translateY(8px);
+    background:var(--ink);
+    color:#fff;
+    padding:10px 18px;
+    border-radius:var(--radius);
+    font-size:13px;
+    font-weight:500;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s, transform .2s;
+    z-index:999;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .muted{color:var(--ink-soft);}
+  .stat-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+  .stat{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 18px;min-width:150px;
+  }
+  .stat .num{font-family:'Source Serif 4',serif;font-size:24px;font-weight:600;color:var(--teal-dark);}
+  .stat .lbl{font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft);margin-top:2px;}
+  .stat.warn .num{color:var(--danger);}
+
+  /* ---------- PRINT ---------- */
+  #printArea{display:none;}
+  @media print{
+    body *{visibility:hidden;}
+    #printArea, #printArea *{visibility:visible;}
+    #printArea{display:block;position:absolute;top:0;left:0;width:100%;padding:0;}
+  }
+  .receipt{
+    max-width:680px;margin:0 auto;padding:30px 36px;border:1px solid #999;
+  }
+  .receipt-top{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    border-bottom:2px solid #222;padding-bottom:14px;margin-bottom:18px;
+  }
+  .receipt-top h2{margin:0;font-size:20px;}
+  .receipt-top .rno{font-family:'IBM Plex Mono',monospace;font-size:13px;text-align:right;}
+  .receipt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin-bottom:22px;}
+  .receipt-grid .f{font-size:12px;color:#555;text-transform:uppercase;letter-spacing:0.05em;}
+  .receipt-grid .v{font-size:14.5px;font-weight:600;}
+  .receipt-amount{
+    border:1.5px solid #222;padding:14px 18px;text-align:center;margin-bottom:24px;
+  }
+  .receipt-amount .f{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#555;}
+  .receipt-amount .v{font-family:'Source Serif 4',serif;font-size:28px;font-weight:700;}
+  .receipt-sign{display:flex;justify-content:space-between;margin-top:50px;font-size:12.5px;}
+  .receipt-sign div{border-top:1px solid #444;padding-top:6px;width:180px;text-align:center;color:#555;}
+  .print-report table{width:100%;border-collapse:collapse;font-size:11.5px;}
+  .print-report h2{margin-bottom:2px;}
+  .print-report .sub{color:#555;font-size:12px;margin-bottom:16px;}
+  .print-report th,.print-report td{border:1px solid #999;padding:6px 8px;text-align:left;}
+  .print-report th{background:#eee;}
+  .print-report tr.dup td{background:#fbe4e0;}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="eyebrow">Donation Register</div>
+      <h1>Sign in to continue</h1>
+    </div>
+    <div class="login-body">
+      <div class="role-toggle">
+        <button id="tabAdmin" class="active" onclick="switchRole('admin')">Admin</button>
+        <button id="tabUser" onclick="switchRole('user')">User</button>
+      </div>
+
+      <!-- ADMIN LOGIN -->
+      <div id="adminLoginForm">
+        <label for="adminSelect">Admin account</label>
+        <select id="adminSelect">
+          <option value="admin1">Admin 1</option>
+          <option value="admin2">Admin 2</option>
+        </select>
+        <label for="adminPass">Password</label>
+        <input type="password" id="adminPass" placeholder="Enter password">
+        <button class="btn btn-primary btn-block" onclick="doAdminLogin()">Sign in as admin</button>
+        <div class="hint">Default password for both admin accounts is <b>admin123</b>. Change it after signing in, from Settings.</div>
+      </div>
+
+      <!-- USER LOGIN / REGISTER -->
+      <div id="userLoginForm" style="display:none;">
+        <label for="userName">Username</label>
+        <input type="text" id="userName" placeholder="e.g. j.pillai">
+        <label for="userPass">Password</label>
+        <input type="password" id="userPass" placeholder="Enter password">
+        <button class="btn btn-primary btn-block" onclick="doUserLogin()">Sign in</button>
+        <div class="switch-line">New here? <a onclick="showRegister()">Create a user account</a></div>
+      </div>
+
+      <!-- USER REGISTER -->
+      <div id="userRegisterForm" style="display:none;">
+        <label for="regName">Choose a username</label>
+        <input type="text" id="regName" placeholder="e.g. j.pillai">
+        <label for="regPass">Choose a password</label>
+        <input type="password" id="regPass" placeholder="At least 4 characters">
+        <button class="btn btn-primary btn-block" onclick="doRegister()">Create account</button>
+        <div class="switch-line">Already registered? <a onclick="showUserLogin()">Sign in instead</a></div>
+      </div>
+
+      <div id="loginError" class="error-msg" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">DR</div>
+      <div class="brand-text">
+        <div class="eyebrow">Trust Records</div>
+        <h1>Donation Register</h1>
+      </div>
+    </div>
+    <div class="who">
+      <span class="badge" id="whoBadge"></span>
+      <button onclick="logout()">Log out</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-panel="panelList" class="active" onclick="showPanel('panelList')">Donations</button>
+    <button data-panel="panelAdd" onclick="showPanel('panelAdd')">Add donation</button>
+    <button data-panel="panelDup" onclick="showPanel('panelDup')">Duplicates</button>
+    <button data-panel="panelUsers" id="navUsers" onclick="showPanel('panelUsers')" style="display:none;">Users</button>
+    <button data-panel="panelSettings" id="navSettings" onclick="showPanel('panelSettings')" style="display:none;">Settings</button>
+  </nav>
+
+  <main>
+
+    <!-- DONATIONS LIST -->
+    <div class="panel active" id="panelList">
+      <div class="stat-row" id="statRow"></div>
+      <div class="section-head">
+        <div><h2 style="display:inline;">All donations</h2><span class="count" id="listCount"></span></div>
+        <div class="actions-row">
+          <input type="text" id="searchBox" placeholder="Search donor, bill no..." oninput="renderList()" style="width:220px;">
+          <button class="btn btn-ghost" onclick="printFullReport()">Print full list</button>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow-x:auto;">
+        <table id="listTable">
+          <thead>
+            <tr>
+              <th>Date</th><th>Donor</th><th>Bill no.</th><th>Amount</th><th>Mode</th><th>Purpose</th><th>Entered by</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="listBody"></tbody>
+        </table>
+        <div class="empty-state" id="listEmpty" style="display:none;">
+          <div class="glyph">&#9679;</div>
+          <h3>No donations yet</h3>
+          <div>Add the first entry from the "Add donation" tab.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD DONATION -->
+    <div class="panel" id="panelAdd">
+      <div class="section-head"><h2>Add a donation</h2></div>
+      <div class="card">
+        <div class="form-grid">
+          <div>
+            <label>Donor name *</label>
+            <input type="text" id="fName">
+          </div>
+          <div>
+            <label>Bill / receipt no. *</label>
+            <input type="text" id="fBill" class="mono">
+          </div>
+          <div>
+            <label>Amount (₹) *</label>
+            <input type="number" id="fAmount" min="0" step="0.01">
+          </div>
+          <div>
+            <label>Date *</label>
+            <input type="date" id="fDate">
+          </div>
+          <div>
+            <label>Payment mode</label>
+            <select id="fMode">
+              <option>Cash</option>
+              <option>Cheque</option>
+              <option>Bank transfer</option>
+              <option>UPI</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label>Purpose / fund</label>
+            <input type="text" id="fPurpose" placeholder="e.g. General fund, Annadhanam">
+          </div>
+          <div>
+            <label>Phone</label>
+            <input type="text" id="fPhone">
+          </div>
+          <div>
+            <label>PAN</label>
+            <input type="text" id="fPan" class="mono" maxlength="10" style="text-transform:uppercase;">
+          </div>
+          <div class="full">
+            <label>Address</label>
+            <input type="text" id="fAddress">
+          </div>
+        </div>
+        <div class="form-note" id="addFormNote"></div>
+        <button class="btn btn-primary" style="margin-top:18px;" onclick="submitDonation()">Save donation</button>
+        <button class="btn btn-ghost" style="margin-top:18px;" onclick="clearForm()">Clear</button>
+      </div>
+    </div>
+
+    <!-- DUPLICATES -->
+    <div class="panel" id="panelDup">
+      <div class="section-head"><h2>Possible duplicate bills</h2></div>
+      <div id="dupContent"></div>
+    </div>
+
+    <!-- USERS (admin only) -->
+    <div class="panel" id="panelUsers">
+      <div class="section-head"><h2>Registered users</h2></div>
+      <div class="card" style="padding:0;overflow-x:auto;">
+        <table>
+          <thead><tr><th>Username</th><th>Entries added</th><th></th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SETTINGS (admin only) -->
+    <div class="panel" id="panelSettings">
+      <div class="section-head"><h2>Settings</h2></div>
+      <div class="card" style="max-width:380px;">
+        <label>Current password</label>
+        <input type="password" id="curPass">
+        <label>New password</label>
+        <input type="password" id="newPass">
+        <button class="btn btn-primary" style="margin-top:18px;" onclick="changeAdminPassword()">Update password</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ============ PRINT AREA ============ -->
+<div id="printArea"></div>
+
+<script>
+/* ---------------- STATE ---------------- */
+let session = null; // {role:'admin'|'user', name:'admin1'|username}
+let donations = [];
+let users = [];
+let adminCreds = { admin1: 'admin123', admin2: 'admin123' };
+let regMode = false;
+
+const TRUST_NAME = "Charitable Trust";
+
+/* ---------------- STORAGE HELPERS ---------------- */
+if (typeof window !== 'undefined' && !window.storage) {
+  window.storage = {
+    async get(key) {
+      const v = localStorage.getItem('dr_' + key);
+      return v !== null ? { value: v } : null;
+    },
+    async set(key, value) {
+      localStorage.setItem('dr_' + key, value);
+    }
+  };
+}
+
+async function loadAll(){
+  try{
+    const d = await window.storage.get('donations', true);
+    donations = d ? JSON.parse(d.value) : [];
+  }catch(e){ donations = []; }
+  try{
+    const u = await window.storage.get('users', true);
+    users = u ? JSON.parse(u.value) : [];
+  }catch(e){ users = []; }
+  try{
+    const c = await window.storage.get('admin-creds', true);
+    adminCreds = c ? JSON.parse(c.value) : adminCreds;
+  }catch(e){ /* keep defaults */ }
+}
+async function saveDonations(){
+  await window.storage.set('donations', JSON.stringify(donations), true);
+}
+async function saveUsers(){
+  await window.storage.set('users', JSON.stringify(users), true);
+}
+async function saveAdminCreds(){
+  await window.storage.set('admin-creds', JSON.stringify(adminCreds), true);
+}
+
+/* ---------------- TOAST ---------------- */
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ---------------- LOGIN SCREEN LOGIC ---------------- */
+function switchRole(role){
+  document.getElementById('tabAdmin').classList.toggle('active', role==='admin');
+  document.getElementById('tabUser').classList.toggle('active', role==='user');
+  document.getElementById('adminLoginForm').style.display = role==='admin' ? 'block':'none';
+  document.getElementById('userLoginForm').style.display = role==='user' ? 'block':'none';
+  document.getElementById('userRegisterForm').style.display = 'none';
+  hideError();
+}
+function showRegister(){
+  document.getElementById('userLoginForm').style.display='none';
+  document.getElementById('userRegisterForm').style.display='block';
+  hideError();
+}
+function showUserLogin(){
+  document.getElementById('userRegisterForm').style.display='none';
+  document.getElementById('userLoginForm').style.display='block';
+  hideError();
+}
+function showError(msg){
+  const e = document.getElementById('loginError');
+  e.textContent = msg;
+  e.style.display = 'block';
+}
+function hideError(){
+  document.getElementById('loginError').style.display='none';
+}
+
+async function doAdminLogin(){
+  const acc = document.getElementById('adminSelect').value;
+  const pass = document.getElementById('adminPass').value;
+  await loadAll();
+  if(adminCreds[acc] === pass){
+    session = {role:'admin', name: acc === 'admin1' ? 'Admin 1' : 'Admin 2', key: acc};
+    enterApp();
+  } else {
+    showError('Incorrect password for ' + (acc==='admin1'?'Admin 1':'Admin 2') + '.');
+  }
+}
+
+async function doUserLogin(){
+  const name = document.getElementById('userName').value.trim();
+  const pass = document.getElementById('userPass').value;
+  if(!name || !pass){ showError('Enter both username and password.'); return; }
+  await loadAll();
+  const u = users.find(x => x.username.toLowerCase() === name.toLowerCase());
+  if(!u){ showError('No account found with that username.'); return; }
+  if(u.password !== pass){ showError('Incorrect password.'); return; }
+  session = {role:'user', name: u.username};
+  enterApp();
+}
+
+async function doRegister(){
+  const name = document.getElementById('regName').value.trim();
+  const pass = document.getElementById('regPass').value;
+  if(!name || !pass){ showError('Choose a username and password.'); return; }
+  if(pass.length < 4){ showError('Password should be at least 4 characters.'); return; }
+  await loadAll();
+  if(users.find(x => x.username.toLowerCase() === name.toLowerCase())){
+    showError('That username is already taken.'); return;
+  }
+  users.push({username:name, password:pass});
+  await saveUsers();
+  session = {role:'user', name: name};
+  enterApp();
+}
+
+function logout(){
+  session = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('adminPass').value='';
+  document.getElementById('userPass').value='';
+  hideError();
+}
+
+/* ---------------- APP ENTRY ---------------- */
+async function enterApp(){
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('whoBadge').textContent = session.role === 'admin' ? session.name + ' · Admin' : session.name + ' · User';
+  document.getElementById('navUsers').style.display = session.role === 'admin' ? 'inline-block' : 'none';
+  document.getElementById('navSettings').style.display = session.role === 'admin' ? 'inline-block' : 'none';
+  document.getElementById('fDate').valueAsDate = new Date();
+  await loadAll();
+  showPanel('panelList');
+}
+
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelector(`nav.tabs button[data-panel="${id}"]`).classList.add('active');
+  if(id==='panelList') renderList();
+  if(id==='panelDup') renderDuplicates();
+  if(id==='panelUsers') renderUsers();
+}
+
+/* ---------------- DUPLICATE DETECTION ---------------- */
+function computeDuplicateIds(){
+  const dupIds = new Set();
+  // by bill no
+  const byBill = {};
+  donations.forEach(d=>{
+    const key = (d.billNo||'').trim().toLowerCase();
+    if(!key) return;
+    (byBill[key] = byBill[key] || []).push(d);
+  });
+  Object.values(byBill).forEach(group=>{
+    if(group.length > 1) group.forEach(d=>dupIds.add(d.id));
+  });
+  // by donor+amount+date
+  const byCombo = {};
+  donations.forEach(d=>{
+    const key = (d.donorName||'').trim().toLowerCase() + '|' + parseFloat(d.amount||0) + '|' + (d.date||'');
+    (byCombo[key] = byCombo[key] || []).push(d);
+  });
+  Object.values(byCombo).forEach(group=>{
+    if(group.length > 1) group.forEach(d=>dupIds.add(d.id));
+  });
+  return dupIds;
+}
+
+/* ---------------- RENDER: LIST ---------------- */
+function renderList(){
+  const dupIds = computeDuplicateIds();
+  const q = (document.getElementById('searchBox').value || '').toLowerCase();
+  const filtered = donations
+    .filter(d => !q || (d.donorName||'').toLowerCase().includes(q) || (d.billNo||'').toLowerCase().includes(q))
+    .sort((a,b)=> (b.date||'').localeCompare(a.date||'') || (b.createdAt||0)-(a.createdAt||0));
+
+  const tbody = document.getElementById('listBody');
+  tbody.innerHTML = '';
+  document.getElementById('listEmpty').style.display = filtered.length ? 'none' : 'block';
+  document.getElementById('listCount').textContent = filtered.length ? `(${filtered.length})` : '';
+
+  filtered.forEach(d=>{
+    const tr = document.createElement('tr');
+    if(dupIds.has(d.id)) tr.className = 'dup-row';
+    const canManage = session.role === 'admin';
+    tr.innerHTML = `
+      <td>${escapeHtml(d.date||'')}</td>
+      <td>${escapeHtml(d.donorName||'')}${dupIds.has(d.id)?'<span class="dup-flag">DUPLICATE</span>':''}</td>
+      <td class="mono">${escapeHtml(d.billNo||'')}</td>
+      <td>₹${Number(d.amount||0).toLocaleString('en-IN')}</td>
+      <td>${escapeHtml(d.mode||'')}</td>
+      <td>${escapeHtml(d.purpose||'')}</td>
+      <td class="muted">${escapeHtml(d.enteredBy||'')}</td>
+      <td>
+        <div class="row-actions">
+          <button onclick="printReceipt('${d.id}')">Print</button>
+          ${canManage ? `<button onclick="editDonation('${d.id}')">Edit</button><button class="danger" onclick="deleteDonation('${d.id}')">Delete</button>` : ''}
+        </div>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+
+  // stats
+  const total = donations.reduce((s,d)=>s+Number(d.amount||0),0);
+  const statRow = document.getElementById('statRow');
+  statRow.innerHTML = `
+    <div class="stat"><div class="num">${donations.length}</div><div class="lbl">Total entries</div></div>
+    <div class="stat"><div class="num">₹${total.toLocaleString('en-IN')}</div><div class="lbl">Total collected</div></div>
+    <div class="stat ${dupIds.size?'warn':''}"><div class="num">${dupIds.size}</div><div class="lbl">Flagged as duplicate</div></div>
+  `;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------------- RENDER: DUPLICATES TAB ---------------- */
+function renderDuplicates(){
+  const dupIds = computeDuplicateIds();
+  const el = document.getElementById('dupContent');
+  if(dupIds.size === 0){
+    el.innerHTML = `<div class="card"><div class="empty-state"><div class="glyph">&#10003;</div><h3>No duplicates found</h3><div>Every bill number and donor/amount/date combination is unique.</div></div></div>`;
+    return;
+  }
+  const flagged = donations.filter(d=>dupIds.has(d.id))
+    .sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  el.innerHTML = `<div class="card" style="padding:0;overflow-x:auto;">
+    <table>
+      <thead><tr><th>Date</th><th>Donor</th><th>Bill no.</th><th>Amount</th><th>Reason flagged</th></tr></thead>
+      <tbody>
+        ${flagged.map(d=>`<tr class="dup-row">
+          <td>${escapeHtml(d.date||'')}</td>
+          <td>${escapeHtml(d.donorName||'')}</td>
+          <td class="mono">${escapeHtml(d.billNo||'')}</td>
+          <td>₹${Number(d.amount||0).toLocaleString('en-IN')}</td>
+          <td>${dupReason(d, dupIds)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+function dupReason(d, dupIds){
+  const sameBill = donations.filter(x=>x.id!==d.id && (x.billNo||'').trim().toLowerCase() === (d.billNo||'').trim().toLowerCase() && (d.billNo||'').trim());
+  const sameCombo = donations.filter(x=>x.id!==d.id && (x.donorName||'').trim().toLowerCase()===(d.donorName||'').trim().toLowerCase() && parseFloat(x.amount||0)===parseFloat(d.amount||0) && x.date===d.date);
+  const reasons = [];
+  if(sameBill.length) reasons.push('Same bill no.');
+  if(sameCombo.length) reasons.push('Same donor + amount + date');
+  return reasons.join(' &amp; ') || '—';
+}
+
+/* ---------------- ADD / EDIT / DELETE ---------------- */
+let editingId = null;
+function clearForm(){
+  ['fName','fBill','fAmount','fPhone','fPan','fAddress','fPurpose'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fMode').value = 'Cash';
+  document.getElementById('fDate').valueAsDate = new Date();
+  document.getElementById('addFormNote').textContent = '';
+  editingId = null;
+}
+function editDonation(id){
+  const d = donations.find(x=>x.id===id);
+  if(!d) return;
+  editingId = id;
+  document.getElementById('fName').value = d.donorName||'';
+  document.getElementById('fBill').value = d.billNo||'';
+  document.getElementById('fAmount').value = d.amount||'';
+  document.getElementById('fDate').value = d.date||'';
+  document.getElementById('fMode').value = d.mode||'Cash';
+  document.getElementById('fPurpose').value = d.purpose||'';
+  document.getElementById('fPhone').value = d.phone||'';
+  document.getElementById('fPan').value = d.pan||'';
+  document.getElementById('fAddress').value = d.address||'';
+  document.getElementById('addFormNote').textContent = 'Editing existing entry — saving will update it.';
+  showPanel('panelAdd');
+}
+async function submitDonation(){
+  const donorName = document.getElementById('fName').value.trim();
+  const billNo = document.getElementById('fBill').value.trim();
+  const amount = document.getElementById('fAmount').value;
+  const date = document.getElementById('fDate').value;
+  if(!donorName || !billNo || !amount || !date){
+    document.getElementById('addFormNote').textContent = 'Please fill donor name, bill no., amount and date.';
+    document.getElementById('addFormNote').style.color = 'var(--danger)';
+    return;
+  }
+  const record = {
+    id: editingId || ('d_' + Date.now() + '_' + Math.random().toString(36).slice(2,7)),
+    donorName, billNo, amount: parseFloat(amount), date,
+    mode: document.getElementById('fMode').value,
+    purpose: document.getElementById('fPurpose').value.trim(),
+    phone: document.getElementById('fPhone').value.trim(),
+    pan: document.getElementById('fPan').value.trim().toUpperCase(),
+    address: document.getElementById('fAddress').value.trim(),
+    enteredBy: session.name,
+    createdAt: editingId ? (donations.find(x=>x.id===editingId)||{}).createdAt || Date.now() : Date.now()
+  };
+  if(editingId){
+    donations = donations.map(d=>d.id===editingId ? record : d);
+  } else {
+    donations.push(record);
+  }
+  await saveDonations();
+  toast(editingId ? 'Donation updated.' : 'Donation saved.');
+  clearForm();
+  showPanel('panelList');
+}
+async function deleteDonation(id){
+  if(!confirm('Delete this donation entry? This cannot be undone.')) return;
+  donations = donations.filter(d=>d.id!==id);
+  await saveDonations();
+  toast('Entry deleted.');
+  renderList();
+}
+
+/* ---------------- USERS TAB ---------------- */
+function renderUsers(){
+  const tbody = document.getElementById('usersBody');
+  if(users.length === 0){
+    tbody.innerHTML = `<tr><td colspan="3" class="muted" style="text-align:center;padding:30px;">No users have registered yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = users.map(u=>{
+    const count = donations.filter(d=>d.enteredBy===u.username).length;
+    return `<tr><td>${escapeHtml(u.username)}</td><td>${count}</td>
+      <td><button onclick="removeUser('${u.username}')" style="background:none;border:1px solid var(--line);padding:4px 9px;font-size:11.5px;border-radius:3px;cursor:pointer;color:var(--danger);">Remove</button></td></tr>`;
+  }).join('');
+}
+async function removeUser(name){
+  if(!confirm(`Remove user "${name}"? Their past entries stay on record.`)) return;
+  users = users.filter(u=>u.username!==name);
+  await saveUsers();
+  renderUsers();
+  toast('User removed.');
+}
+
+/* ---------------- ADMIN SETTINGS ---------------- */
+async function changeAdminPassword(){
+  const cur = document.getElementById('curPass').value;
+  const next = document.getElementById('newPass').value;
+  if(adminCreds[session.key] !== cur){ toast('Current password is incorrect.'); return; }
+  if(!next || next.length < 4){ toast('New password should be at least 4 characters.'); return; }
+  adminCreds[session.key] = next;
+  await saveAdminCreds();
+  document.getElementById('curPass').value='';
+  document.getElementById('newPass').value='';
+  toast('Password updated.');
+}
+
+/* ---------------- PRINT ---------------- */
+function printReceipt(id){
+  const d = donations.find(x=>x.id===id);
+  if(!d) return;
+  const area = document.getElementById('printArea');
+  area.innerHTML = `
+    <div class="receipt">
+      <div class="receipt-top">
+        <div>
+          <h2>${TRUST_NAME}</h2>
+          <div class="muted" style="font-size:12px;">Donation Receipt</div>
+        </div>
+        <div class="rno">Bill No: ${escapeHtml(d.billNo)}<br>Date: ${escapeHtml(d.date)}</div>
+      </div>
+      <div class="receipt-grid">
+        <div><div class="f">Donor name</div><div class="v">${escapeHtml(d.donorName)}</div></div>
+        <div><div class="f">Payment mode</div><div class="v">${escapeHtml(d.mode||'—')}</div></div>
+        <div><div class="f">Phone</div><div class="v">${escapeHtml(d.phone||'—')}</div></div>
+        <div><div class="f">PAN</div><div class="v">${escapeHtml(d.pan||'—')}</div></div>
+        <div class="full" style="grid-column:1/-1;"><div class="f">Address</div><div class="v">${escapeHtml(d.address||'—')}</div></div>
+        <div class="full" style="grid-column:1/-1;"><div class="f">Purpose / fund</div><div class="v">${escapeHtml(d.purpose||'—')}</div></div>
+      </div>
+      <div class="receipt-amount">
+        <div class="f">Amount received</div>
+        <div class="v">₹${Number(d.amount).toLocaleString('en-IN')}</div>
+      </div>
+      <div class="receipt-sign">
+        <div>Donor signature</div>
+        <div>Authorised signatory</div>
+      </div>
+    </div>`;
+  window.print();
+}
+
+function printFullReport(){
+  const dupIds = computeDuplicateIds();
+  const list = [...donations].sort((a,b)=> (a.date||'').localeCompare(b.date||''));
+  const total = list.reduce((s,d)=>s+Number(d.amount||0),0);
+  const area = document.getElementById('printArea');
+  area.innerHTML = `
+    <div class="print-report" style="padding:20px 30px;">
+      <h2>${TRUST_NAME}</h2>
+      <div class="sub">Donation list — generated ${new Date().toLocaleDateString('en-IN')} · ${list.length} entries · Total ₹${total.toLocaleString('en-IN')} ${dupIds.size ? ('· ' + dupIds.size + ' flagged as duplicate') : ''}</div>
+      <table>
+        <thead><tr><th>Date</th><th>Donor</th><th>Bill No.</th><th>Amount (₹)</th><th>Mode</th><th>Purpose</th><th>PAN</th></tr></thead>
+        <tbody>
+          ${list.map(d=>`<tr class="${dupIds.has(d.id)?'dup':''}">
+            <td>${escapeHtml(d.date||'')}</td>
+            <td>${escapeHtml(d.donorName||'')}${dupIds.has(d.id)?' *':''}</td>
+            <td>${escapeHtml(d.billNo||'')}</td>
+            <td>${Number(d.amount||0).toLocaleString('en-IN')}</td>
+            <td>${escapeHtml(d.mode||'')}</td>
+            <td>${escapeHtml(d.purpose||'')}</td>
+            <td>${escapeHtml(d.pan||'')}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      ${dupIds.size ? '<p style="font-size:11px;color:#555;">* Flagged as a possible duplicate bill (matching bill number, or matching donor + amount + date).</p>' : ''}
+    </div>`;
+  window.print();
+}
+</script>
+</body>
+</html>
