@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Donation Register</title>
+<title>Sri Ramajayam Trust - Donation Register</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:#FAF7F0;
-    --paper-alt:#F1EBDD;
-    --ink:#22281F;
-    --ink-soft:#5B6155;
-    --teal:#2F5D50;
-    --teal-dark:#1E3F36;
-    --brass:#AD8A4E;
-    --line:#D9D0BC;
-    --danger:#A23B2E;
-    --danger-bg:#F6E4DF;
-    --radius:3px;
+    --paper:#F8FAFC;
+    --paper-alt:#EDF2F7;
+    --ink:#0F172A;
+    --ink-soft:#475569;
+    --teal:#1D4FA0;
+    --teal-dark:#153B78;
+    --brass:#E65300;
+    --line:#CBD5E1;
+    --danger:#DC2626;
+    --danger-bg:#FEE2E2;
+    --radius:6px;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
@@ -42,21 +42,21 @@
     justify-content:center;
     background:
       linear-gradient(var(--paper),var(--paper)),
-      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(34,40,31,0.035) 28px);
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(29,79,160,0.035) 28px);
     padding:24px;
   }
   .login-card{
     width:100%;
-    max-width:400px;
+    max-width:420px;
     background:#fff;
     border:1px solid var(--line);
     border-radius:var(--radius);
-    box-shadow:0 1px 2px rgba(0,0,0,0.04), 0 12px 32px -12px rgba(34,40,31,0.18);
+    box-shadow:0 1px 3px rgba(0,0,0,0.05), 0 16px 36px -12px rgba(29,79,160,0.22);
     overflow:hidden;
   }
   .login-header{
     background:var(--teal-dark);
-    color:var(--paper);
+    color:#fff;
     padding:28px 28px 22px;
     position:relative;
   }
@@ -510,7 +510,16 @@
           </div>
           <div>
             <label>Purpose / fund</label>
-            <input type="text" id="fPurpose" placeholder="e.g. General fund, Annadhanam">
+            <input type="text" id="fPurpose" list="purposeOptions" placeholder="Select or type fund (e.g. Annadhanam)">
+            <datalist id="purposeOptions">
+              <option value="Annadhanam (Free Meal Drive)"></option>
+              <option value="General Trust Fund"></option>
+              <option value="Education & Student Support"></option>
+              <option value="Healthcare & Medical Assistance"></option>
+              <option value="Elder & Orphan Care"></option>
+              <option value="Tribal & Community Welfare"></option>
+              <option value="Gho Pooja & Animal Welfare"></option>
+            </datalist>
           </div>
           <div>
             <label>Phone</label>
@@ -576,7 +585,12 @@ let users = [];
 let adminCreds = { admin1: 'admin123', admin2: 'admin123' };
 let regMode = false;
 
-const TRUST_NAME = "Charitable Trust";
+const TRUST_NAME = "Sri Ramajayam Trust";
+const TRUST_TAGLINE = "Pollachi, Tamil Nadu";
+const TRUST_ADDRESS = "Sai Nagar, near VVM School, Kunjipalayam, Pollachi - 642004";
+const TRUST_PHONE = "+91 91502 55745 / +91 86102 77915";
+const TRUST_EMAIL = "sriramajayamtrustpollachi@gmail.com";
+const TRUST_WEB = "ramajayam.org";
 
 /* ---------------- STORAGE HELPERS ---------------- */
 if (typeof window !== 'undefined' && !window.storage) {
@@ -936,9 +950,14 @@ function printReceipt(id){
       <div class="receipt-top">
         <div>
           <h2>${TRUST_NAME}</h2>
-          <div class="muted" style="font-size:12px;">Donation Receipt</div>
+          <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">${TRUST_ADDRESS}</div>
+          <div style="font-size:11.5px;color:var(--ink-soft);">Phone: ${TRUST_PHONE} | Email: ${TRUST_EMAIL}</div>
         </div>
-        <div class="rno">Bill No: ${escapeHtml(d.billNo)}<br>Date: ${escapeHtml(d.date)}</div>
+        <div class="rno" style="margin-top:4px;">
+          <strong style="color:var(--teal-dark);font-size:14px;">DONATION RECEIPT</strong><br>
+          Bill No: ${escapeHtml(d.billNo)}<br>
+          Date: ${escapeHtml(d.date)}
+        </div>
       </div>
       <div class="receipt-grid">
         <div><div class="f">Donor name</div><div class="v">${escapeHtml(d.donorName)}</div></div>
@@ -954,7 +973,7 @@ function printReceipt(id){
       </div>
       <div class="receipt-sign">
         <div>Donor signature</div>
-        <div>Authorised signatory</div>
+        <div>For ${TRUST_NAME}<br><span style="font-size:10px;font-weight:normal;">Authorised signatory</span></div>
       </div>
     </div>`;
   window.print();
@@ -968,7 +987,8 @@ function printFullReport(){
   area.innerHTML = `
     <div class="print-report" style="padding:20px 30px;">
       <h2>${TRUST_NAME}</h2>
-      <div class="sub">Donation list — generated ${new Date().toLocaleDateString('en-IN')} · ${list.length} entries · Total ₹${total.toLocaleString('en-IN')} ${dupIds.size ? ('· ' + dupIds.size + ' flagged as duplicate') : ''}</div>
+      <div style="font-size:12px;color:#555;">${TRUST_ADDRESS} · Tel: ${TRUST_PHONE}</div>
+      <div class="sub" style="margin-top:6px;">Donation register — generated ${new Date().toLocaleDateString('en-IN')} · ${list.length} entries · Total ₹${total.toLocaleString('en-IN')} ${dupIds.size ? ('· ' + dupIds.size + ' flagged as duplicate') : ''}</div>
       <table>
         <thead><tr><th>Date</th><th>Donor</th><th>Bill No.</th><th>Amount (₹)</th><th>Mode</th><th>Purpose</th><th>PAN</th></tr></thead>
         <tbody>
