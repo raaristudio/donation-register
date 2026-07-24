@@ -72,8 +72,8 @@
     text-transform:uppercase;
     letter-spacing:0.14em;
     font-size:11px;
-    color:var(--brass);
-    font-weight:600;
+    color:#ffffff;
+    font-weight:700;
     margin-bottom:6px;
   }
   .login-header h1{
@@ -194,7 +194,7 @@
     font-size:15px;
   }
   .brand-text .eyebrow{
-    text-transform:uppercase;font-size:10px;letter-spacing:0.14em;color:var(--brass);font-weight:600;
+    text-transform:uppercase;font-size:10px;letter-spacing:0.14em;color:#ffffff;font-weight:700;
   }
   .brand-text h1{margin:0;font-size:17px;font-weight:600;}
   .who{display:flex;align-items:center;gap:14px;font-size:12.5px;}
@@ -418,6 +418,9 @@
         <input type="password" id="regPass" placeholder="At least 4 characters">
         <button class="btn btn-primary btn-block" onclick="doRegister()">Create account</button>
         <div class="switch-line">Already registered? <a onclick="showUserLogin()">Sign in instead</a></div>
+        <div class="hint" style="margin-top:14px;background:#f8fafc;padding:9px 12px;border-radius:6px;border:1px solid #cbd5e1;color:#475569;font-size:11.5px;line-height:1.4;text-align:left;">
+          💾 <b>Local Storage Note:</b> All user accounts and donation records are saved locally on this browser / local drive. No data is uploaded to external online servers.
+        </div>
       </div>
 
       <div id="loginError" class="error-msg" style="display:none;"></div>
